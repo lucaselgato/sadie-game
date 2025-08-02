@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sadie the Tabby Cat</title>
+  <style>
+    body {
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-family: sans-serif;
+      background: #fafafa;
+    }
+    #game {
+      position: relative;
+      width: 800px;
+      height: 600px;
+      margin-top: 20px;
+      background: #fff;
+      border: 2px solid #ccc;
+      overflow: hidden;
+    }
+    #cat {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 200px;
+      user-select: none;
+      transition: src 0.5s ease;
+    }
+    #hand {
+      position: absolute;
+      top: -200px;
+      width: 150px;
+      user-select: none;
+    }
+    #message {
+      position: absolute;
+      bottom: 220px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 48px;
+      font-weight: bold;
+      color: #ff4500;
+      display: none;
+      pointer-events: none;
+    }
+    #instructions {
+      margin: 20px 0;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <h1>Sadie the Tabby Cat</h1>
+  <div id="instructions">
+    Press the <strong>Spacebar</strong> whenever the hand comes down to pet Sadie!
+  </div>
+  <div id="game">
+    <img id="cat" src="sadie.png" alt="Sadie the Tabby Cat" />
+    <img id="hand" src="hand.png" alt="Petting Hand" />
+    <div id="message">brow!</div>
+  </div>
+
+  <script>
+    const hand = document.getElementById('hand');
+    const message = document.getElementById('message');
+    const sadie = document.getElementById('cat');
+    const game = document.getElementById('game');
+    let handDown = false;
+    let greeted = false;
+    let gameOver = false;
+    // initial drop duration (slow), will speed up
+    let dropDuration = 2000; // in ms
+    const minDuration = 300;  // minimum drop duration
+    const speedUpFactor = 2 / 3; // drop duration multiplier to increase speed by 50% each round
+
+    function runAwaySadie() {
+      gameOver = true;
+      // switch to Tori when the hand hits bottom
+      sadie.src = 'tori.png';
+      sadie.alt = 'Tori the Tortoise-shell Cat';
+      // then run off
+      sadie.style.transition = 'transform 1s ease-in, opacity 1s';
+      sadie.style.transform = `translateX(${game.clientWidth}px)`;
+      sadie.style.opacity = '0';
+    }
+
+    function dropHand() {
+      if (gameOver) return;
+      handDown = false;
+      greeted = false;
+      // random horizontal position
+      const maxX = game.clientWidth - hand.clientWidth;
+      const randomX = Math.random() * maxX;
+      hand.style.left = randomX + 'px';
+      // reset above screen
+      hand.style.top = '-200px';
+      // apply dynamic drop speed
+      hand.style.transition = `top ${dropDuration}ms ease-in`;
+      // trigger reflow
+      void hand.offsetWidth;
+      // drop down
+      hand.style.top = (game.clientHeight - hand.clientHeight - 100) + 'px';
+      handDown = true;
+
+      // check for miss at bottom of drop
+      setTimeout(() => {
+        if (!greeted) runAwaySadie();
+      }, dropDuration);
+
+      // retract after hold and schedule next drop
+      setTimeout(() => {
+        if (gameOver) return;
+        handDown = false;
+        hand.style.top = '-200px';
+        // increase speed: reduce duration by 1/3 (i.e., speed up by 50%)
+        dropDuration = Math.max(minDuration, dropDuration * speedUpFactor);
+        setTimeout(dropHand, 1000 + Math.random() * 2000);
+      }, dropDuration + 1000);
+    }
+
+    // start first drop
+    setTimeout(dropHand, 1000);
+
+    document.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' && handDown && !gameOver) {
+        showMessage();
+        greeted = true;
+      }
+    });
+
+    function showMessage() {
+      message.style.display = 'block';
+      setTimeout(() => {
+        message.style.display = 'none';
+      }, 500);
+    }
+  </script>
+</body>
+</html>
+
+Commit changes
